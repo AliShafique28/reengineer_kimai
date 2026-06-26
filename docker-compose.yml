@@ -1,0 +1,129 @@
+version: "3.8"
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - PORT=5008
+      - CLIENT_URL=http://localhost:5178
+    ports:
+      - "5008:5008"
+    labels:
+      - "traefik.enable=false"
+      # - "traefik.http.routers.backend.rule=PathPrefix(`/api/`)"
+      # - "traefik.http.routers.backend.entrypoints=web"
+      # - "traefik.http.services.backend.loadbalancer.server.port=5008"
+    networks:
+      - web
+
+  # auth:
+  #   build: ./services/auth
+  #   restart: unless-stopped
+  #   env_file:
+  #     - ./backend/.env
+  #   environment:
+  #     - PORT=5009
+  #     - CLIENT_URL=http://localhost:5160
+  #   ports:
+  #     - "5009:5009"
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.auth.rule=PathPrefix(`/api/auth`)"
+  #     - "traefik.http.routers.auth.entrypoints=web"
+  #     - "traefik.http.services.auth.loadbalancer.server.port=5009"
+  #   networks:
+  #     - web
+
+  # users:
+  #   build: ./services/users
+  #   restart: unless-stopped
+  #   env_file:
+  #     - ./backend/.env
+  #   environment:
+  #     - PORT=5010
+  #     - CLIENT_URL=http://localhost:5161
+  #   ports:
+  #     - "5010:5010"
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.users.rule=PathPrefix(`/api/users`)"
+  #     - "traefik.http.routers.users.entrypoints=web"
+  #     - "traefik.http.services.users.loadbalancer.server.port=5010"
+  #   networks:
+  #     - web
+
+  # customers:
+  #   build: ./services/customers
+  #   restart: unless-stopped
+  #   env_file:
+  #     - ./backend/.env
+  #   environment:
+  #     - PORT=5011
+  #     - CLIENT_URL=http://localhost:5162
+  #   ports:
+  #     - "5011:5011"
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.customers.rule=PathPrefix(`/api/customers`)"
+  #     - "traefik.http.routers.customers.entrypoints=web"
+  #     - "traefik.http.services.customers.loadbalancer.server.port=5011"
+  #   networks:
+  #     - web
+
+  # projects:
+  #   build: ./services/projects
+  #   restart: unless-stopped
+  #   env_file:
+  #     - ./backend/.env
+  #   environment:
+  #     - PORT=5012
+  #     - CLIENT_URL=http://localhost:5163
+  #   ports:
+  #     - "5012:5012"
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.projects.rule=PathPrefix(`/api/projects`)"
+  #     - "traefik.http.routers.projects.entrypoints=web"
+  #     - "traefik.http.services.projects.loadbalancer.server.port=5012"
+  #   networks:
+  #     - web
+
+  # timeentries:
+  #   build: ./services/timeentries
+  #   restart: unless-stopped
+  #   env_file:
+  #     - ./backend/.env
+  #   environment:
+  #     - PORT=5013
+  #     - CLIENT_URL=http://localhost:5164
+  #   ports:
+  #     - "5013:5013"
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.timeentries.rule=PathPrefix(`/api/time-entries`)"
+  #     - "traefik.http.routers.timeentries.entrypoints=web"
+  #     - "traefik.http.services.timeentries.loadbalancer.server.port=5013"
+  #   networks:
+  #     - web
+
+  frontend:
+    build:
+      context: ./frontend
+      # args:
+      #   VITE_API_URL: "http://localhost/api"
+    restart: unless-stopped
+    ports:
+      - "5178:80"
+    # environment:
+    #   - VITE_API_URL=http://localhost/api
+    depends_on:
+      - backend
+    networks:
+      - web
+
+networks:
+  web:
+    driver: bridge
